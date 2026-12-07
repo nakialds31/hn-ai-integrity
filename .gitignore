@@ -1,0 +1,4 @@
+# Raw HN comment dumps (include usernames) — regenerate with scripts/02 and scripts/05
+data/comments_raw.json
+data/comments_scored.json
+__pycache__/

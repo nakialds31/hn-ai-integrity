@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI & Academic Integrity on HN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a newspaper graphics desk covering a campus controversy — measured, evidence first.
+   IDEA: a debate flowsheet — the judge's sheet that tracks each argument, its clash and its weight.
+   PICTURE: three flow columns (For / Against / Responses) whose bars carry how often each argument is invoked.
+   COLOUR and TYPE: white paper, blue-book navy ink; aqua = for, orange = against, violet = responses; blue/red only for sentiment. Libre Franklin + Source Serif 4 for quoted voices.
+   LAYOUT: finding + figures + trend first, then the flowsheet, then where arguments live, themes, threads, comment explorer, method. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#121316);--plane:light-dark(#f6f7f9,#0b0c0e);--ink:light-dark(#14213d,#eceef2);--ink2:light-dark(#5b6476,#a0a6b2);
+ --rule:light-dark(#e3e6ec,#2c2f36);--axis:light-dark(#c2c2c2,#474747);
+ --for:light-dark(#00b894,#00a888);--against:light-dark(#f47230,#e76624);--response:light-dark(#6a4ce2,#9887ef);
+ --pos:light-dark(#257de0,#338ced);--neg:light-dark(#ec4647,#eb6263);--neu:light-dark(#d9dce2,#3a3d44);--navy:#14213d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--plane)}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.05;font-weight:800;margin:.2em 0 .35em;text-wrap:balance;max-width:22ch}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;font-weight:800;margin:0 0 .3em;text-wrap:balance}
+h3{font-size:16px;margin:0;line-height:1.3;font-weight:600}
+p{margin:.4em 0 1em;max-width:70ch}.lede{font-size:17px;color:var(--ink2)}
+.kicker{color:var(--ink2);font-size:14px;margin:0}
+.sm{font-size:13px;color:var(--ink2)}
+a{color:inherit;text-underline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);margin:22px 0 28px}
+.kpi{background:var(--bg);padding:14px 16px}.kpi b{display:block;font-size:clamp(24px,3vw,32px);font-weight:800;line-height:1.1}
+.kpi span{font-size:13px;color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.fig{position:relative;min-height:280px;overflow:hidden}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.figt{font-weight:600;font-size:15px;margin:0 0 2px}
+svg text{font:12px "Libre Franklin",system-ui,sans-serif;fill:var(--ink2)}
+.tip{position:fixed;pointer-events:none;z-index:9;background:var(--bg);color:var(--ink);border:1px solid var(--rule);box-shadow:0 6px 24px rgba(0,0,0,.14);padding:8px 10px;border-radius:6px;font-size:13px;max-width:300px;opacity:0;transition:opacity .12s}
+.tip b{font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.chip{font:inherit;font-size:13px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:36px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--pos);outline-offset:2px}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+@media(max-width:900px){.flow{grid-template-columns:minmax(0,1fr)}}
+.col h3.side{font-size:13px;text-transform:none;font-weight:800;padding:8px 0;border-bottom:3px solid;margin-bottom:8px;display:flex;justify-content:space-between}
+.card{border-bottom:1px solid var(--rule);padding:10px 0}
+.card summary{list-style:none;cursor:pointer}.card summary::-webkit-details-marker{display:none}
+.card summary h3::after{content:" +";color:var(--ink2);font-weight:400}.card[open] summary h3::after{content:" –"}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0 4px;font-size:13px}
+.bar .tr{flex:1;display:block}.bar i{display:block;height:10px;border-radius:0 4px 4px 0;min-width:2px}
+.bar em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.sent{display:flex;height:6px;width:100%;max-width:220px;gap:2px;margin-top:2px}.sent i{display:block;height:100%}
+.sent i:first-child{border-radius:3px 0 0 3px}.sent i:last-child{border-radius:0 3px 3px 0}
+.body{padding:6px 0 4px;font-size:15px}.body p{margin:.3em 0 .6em}
+blockquote{margin:8px 0;padding:2px 0 2px 12px;border-left:2px solid var(--rule);font:italic 15px/1.5 "Source Serif 4",Georgia,serif}
+blockquote cite{display:block;font:12px "Libre Franklin",sans-serif;color:var(--ink2);margin-top:2px}
+.counter{font-size:14px;color:var(--ink2)}.counter b{color:var(--ink)}
+.linkbtn{font:inherit;font-size:13px;background:none;border:0;padding:8px 0;color:var(--pos);cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:36px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;color:var(--ink2);font-size:13px;white-space:nowrap}th[data-k]{cursor:pointer}th[data-k]:hover{color:var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hm td{padding:0;border:2px solid var(--bg);height:30px;vertical-align:middle;min-width:38px;text-align:center;font-size:11px;font-variant-numeric:tabular-nums;cursor:pointer}
+.hm th{font-size:12px;font-weight:400;white-space:normal;vertical-align:bottom;padding:4px 3px;min-width:38px}
+.hm th.r{text-align:left;white-space:normal;min-width:220px;font-size:13px;color:var(--ink);vertical-align:middle;border-left:3px solid}
+.theme-row{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1.3fr);gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--rule);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;font:inherit;color:inherit}
+.theme-row:hover,.theme-row[aria-expanded=true]{background:var(--plane)}
+.theme-row .terms{font-size:12px;color:var(--ink2);display:block;margin-top:2px}
+@media(max-width:700px){.theme-row{grid-template-columns:minmax(0,1fr)}}
+.detail{padding:12px 0 18px;border-bottom:1px solid var(--rule)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 16px}
+.ctrl input,.ctrl select{font:inherit;font-size:16px;padding:8px 10px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink);min-height:44px}
+.ctrl input{flex:1 1 240px}
+.cm{padding:12px 0;border-bottom:1px solid var(--rule)}.cm p{margin:0 0 6px;font:15px/1.5 "Source Serif 4",Georgia,serif;max-width:80ch}
+.meta{font-size:12px;color:var(--ink2);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
+.tag{font-size:11px;border-radius:3px;padding:1px 6px;border:1px solid}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;vertical-align:baseline;margin-right:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--ink2);margin:4px 0 8px}
+details.method summary{cursor:pointer;font-weight:600;padding:8px 0}
+.loading{font-size:14px;color:var(--ink2)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <p class="kicker">Hacker News discourse study · AI and academic integrity in higher education · Dec 2022 – Nov 2026</p>
+ <h1>Hacker News went from “it’s just a calculator” to “put the exam back in the room”</h1>
+ <p class="lede" id="lede">How commenters on 87 HN threads argued about AI, cheating and learning: what they argued, how they felt, and how the debate moved.</p>
+ <div class="kpis" id="kpis"><div class="kpi"><b class="loading" id="prog">Loading data…</b></div></div>
+ <div class="grid2">
+  <div><p class="figt">How often each side’s arguments come up, per 100 comments</p>
+   <div class="legend" id="leg-side"></div><div class="fig" id="f-year"><svg></svg></div>
+   <p class="sm">A comment counts toward a side when it invokes at least one of that side’s argument frames (see Method). 2022 covers December only.</p></div>
+  <div><p class="figt">Comments per month, with the thread that drove each spike</p>
+   <div class="legend"><span>Bar colour: mean sentiment of the month — <span class="dot" style="background:var(--neg)"></span>more negative · <span class="dot" style="background:var(--neu)"></span>neutral · <span class="dot" style="background:var(--pos)"></span>more positive</span></div>
+   <div class="fig" id="f-month"><svg></svg></div>
+   <p class="sm">Hover a bar to see its biggest thread. Volume tracks a few viral stories, not a steady stream.</p></div>
+ </div>
+</div></header>
+
+<section class="band alt" id="flowsheet"><div class="wrap">
+ <h2>The flowsheet: arguments for, against, and what to do about it</h2>
+ <p>Each card is a recurring argument. The bar shows how many comments invoke it; the thin strip shows their sentiment (<span class="dot" style="background:var(--neg)"></span>negative · <span class="dot" style="background:var(--neu)"></span>neutral · <span class="dot" style="background:var(--pos)"></span>positive). Open a card for the claim, its strongest counterpoint, and verbatim quotes. Filter by theme to see how the debate shifts.</p>
+ <div class="chips" id="chips" role="group" aria-label="Filter by theme"></div>
+ <div class="flow" id="flow"></div>
+</div></section>
+
+<section class="band" id="where"><div class="wrap">
+ <h2>Where each argument lives</h2>
+ <p>Mentions per 100 comments within each theme. Darker = the argument is more central to that part of the conversation. Click a cell to read those comments.</p>
+ <div class="scroll"><table class="hm" id="hm"></table></div>
+</div></section>
+
+<section class="band alt" id="themes"><div class="wrap">
+ <h2>Themes found by topic modelling</h2>
+ <p>Comments grouped by NMF topic model (22 topics, merged into 13 themes). Bars show volume and the share of negative vs positive comments. Click a theme for its vocabulary, representative comments and busiest threads.</p>
+ <div class="legend"><span><span class="dot" style="background:var(--neg)"></span>negative share</span><span><span class="dot" style="background:var(--neu)"></span>neutral</span><span><span class="dot" style="background:var(--pos)"></span>positive share</span></div>
+ <div id="theme-list"></div>
+</div></section>
+
+<section class="band" id="threads"><div class="wrap">
+ <h2>The threads</h2>
+ <p>Every story in the corpus. Click a column to sort. Argument counts are comments invoking at least one frame from that side.</p>
+ <div class="scroll"><table class="stack" id="tbl"></table></div>
+</div></section>
+
+<section class="band alt" id="explorer"><div class="wrap">
+ <h2>Comment explorer</h2>
+ <p>Search all <span id="ncm">—</span> analysed comments. Excerpts are trimmed to 300 characters; follow the link for the full comment on HN.</p>
+ <div class="ctrl">
+  <input id="q" type="search" placeholder="Search words, e.g. oral exam, turnitin, calculator" aria-label="Search comments">
+  <select id="fTheme" aria-label="Theme"></select><select id="fArg" aria-label="Argument"></select>
+  <select id="fSent" aria-label="Sentiment"><option value="">Any sentiment</option><option value="neg">Negative</option><option value="neu">Neutral</option><option value="pos">Positive</option></select>
+  <select id="fSort" aria-label="Sort"><option value="r">Most replies</option><option value="new">Newest</option><option value="old">Oldest</option><option value="neg">Most negative</option><option value="pos">Most positive</option></select>
+ </div>
+ <p class="sm" id="cnt"></p><div id="list"></div>
+ <button class="chip" id="more" hidden>Show 40 more</button>
+</div></section>
+
+<section class="band" id="method"><div class="wrap">
+ <h2>Method and caveats</h2>
+ <details class="method" open><summary>How this was built</summary>
+ <p><b>Collection.</b> 39 searches of the Hacker News Algolia API (e.g. “chatgpt cheating”, “ai detector”, “oral exams ai”, “turnitin ai”) for stories since 1 Dec 2022 with ≥5 comments. Titles had to mention both an AI term and an education/integrity term; I then removed off-topic matches by hand (AI copyright plagiarism, “how do I learn ML”, AI passing licensing exams). Full comment trees were fetched for the 87 remaining stories: <span id="m-fetched">—</span> comments, of which <span id="m-an">—</span> with ≥15 words were analysed (spam removed). Collected <span id="m-date">—</span>.</p>
+ <p><b>Topics.</b> TF-IDF (unigrams + bigrams, quoted lines removed) → non-negative matrix factorisation with 22 topics. I merged them into 13 themes after reading each topic’s top terms and exemplar comments. Comments with a very weak topic signal are “Unassigned”. Seeded and embedding-based variants were tried; seeding didn’t hold, and embedding models weren’t reachable from the analysis environment.</p>
+ <p><b>Sentiment.</b> VADER compound score on the commenter’s own words (quoted lines removed): ≥0.05 positive, ≤−0.05 negative. VADER measures tone, not stance: polite disagreement reads positive, and sarcasm is often missed. Treat it as the emotional temperature of a conversation, not as agreement.</p>
+ <p><b>Arguments.</b> 18 argument frames were defined after close reading of the threads. Each has a hand-written cue pattern (regular expression). A comment “invokes” a frame when it matches, <i>whether it endorses or rebuts it</i>. Counts measure how present an argument is in the debate, not support for it. Spot checks suggest moderate precision: the calculator, detector, in-person and oral-exam frames are reliable; the broader ones (“real world”, “consequences”) are noisier. Summaries and counterpoints were written by the analyst; every quote is a verbatim excerpt, checked against the source comment, and links to it.</p>
+ <p><b>Limits.</b> Hacker News skews toward software engineers, men and the US, so it is not a sample of students or faculty. Comment scores aren’t public, so reply count stands in for engagement. Several high-volume threads concern K-12, which HN discusses alongside higher education.</p>
+ </details>
+</div></section>
+<div class="tip" id="tip" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), fmt = d3.format(','), pct = d3.format('.0%');
+const SIDES = {for:{name:'For AI in learning',short:'For',c:'var(--for)'},against:{name:'Against: integrity & learning harms',short:'Against',c:'var(--against)'},response:{name:'Proposed responses',short:'Responses',c:'var(--response)'}};
+const SHORT = {assessment:'Assessment',thinking:'Learning & thinking',detection:'Plagiarism & detection',writing:'Writing',homework:'Homework & grading',cheating:'Cheating culture',institutions:'Universities & faculty',credentials:'Degrees & jobs',k12:'Kids & schools',math:'Math & calculators',code:'Programming',reliability:'AI answers',thenvsnow:'Then vs. now',other:'Unassigned'};
+const HN = id => 'https://news.ycombinator.com/item?id=' + encodeURIComponent(id);
+const tip = $('#tip');
+function showTip(ev, build){ tip.replaceChildren(); build(d3.select(tip)); tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect(); let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14; if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+  tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px'; }
+const hideTip = () => tip.style.opacity = 0;
+const sentClass = v => v >= .05 ? 'pos' : v <= -.05 ? 'neg' : 'neu';
+const sentColor = d3.scaleLinear().domain([-.25, 0, .25]).range([getVar('--neg'), getVar('--neu'), getVar('--pos')]).clamp(true);
+function getVar(n){ const e = document.createElement('i'); e.style.color = `var(${n})`; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c || '#999'; }
+function sentStrip(sel, rows){ const n = rows.length || 1, c = {neg:0,neu:0,pos:0}; rows.forEach(r => c[sentClass(r.v)]++);
+  const s = sel.append('div').attr('class','sent').attr('title', `${pct(c.neg/n)} negative · ${pct(c.neu/n)} neutral · ${pct(c.pos/n)} positive`);
+  ['neg','neu','pos'].forEach(k => c[k] && s.append('i').style('flex', c[k]).style('background', `var(--${k})`)); return c; }
+
+let D, C, ARG, theme = '', page = 40;
+
+async function load(){
+  const res = await fetch('data.json'); const reader = res.body.getReader(); const chunks = []; let got = 0;
+  for(;;){ const {done, value} = await reader.read(); if (done) break; chunks.push(value); got += value.length; $('#prog').textContent = `Loading data… ${(got/1e6).toFixed(1)} MB`; }
+  const buf = new Uint8Array(got); let o = 0; chunks.forEach(c => { buf.set(c, o); o += c.length; });
+  return JSON.parse(new TextDecoder().decode(buf));
+}
+load().then(d => { D = d; C = d.comments; ARG = Object.fromEntries(d.args.map(a => [a.key, a])); init(); })
+  .catch(e => { $('#prog').textContent = 'Could not load data.json: ' + e.message; });
+
+function init(){
+  const m = D.meta;
+  const k = [[fmt(m.stories),'HN threads'],[fmt(m.commentsAnalysed),'comments analysed'],[pct(m.withArgs/m.commentsAnalysed),'invoke at least one argument frame'],[pct(m.neg),'read as negative (VADER)'],['18','argument frames tracked']];
+  d3.select('#kpis').selectAll('*').remove();
+  k.forEach(([v,l]) => { const e = d3.select('#kpis').append('div').attr('class','kpi'); e.append('b').text(v); e.append('span').text(l); });
+  $('#m-fetched').textContent = fmt(m.commentsFetched); $('#m-an').textContent = fmt(m.commentsAnalysed); $('#m-date').textContent = m.collected; $('#ncm').textContent = fmt(m.commentsAnalysed);
+  Object.entries(SIDES).forEach(([k,s]) => d3.select('#leg-side').append('span').call(e => { e.append('span').attr('class','dot').style('background', s.c); e.append('span').text(s.short); }));
+  const ro = new ResizeObserver(() => { drawYear(); drawMonth(); }); ro.observe($('#f-year')); ro.observe($('#f-month'));
+  buildChips(); drawFlow(); drawHeat(); drawThemes(); drawTable('n'); buildExplorer();
+}
+
+/* ---------- side rate by year ---------- */
+function drawYear(){
+  const svg = d3.select('#f-year svg'), el = $('#f-year'), W = el.clientWidth, H = el.clientHeight; svg.selectAll('*').remove(); if (!W) return;
+  const years = [...new Set(C.map(c => c.d.slice(0,4)))].sort(), side = Object.fromEntries(D.args.map(a => [a.key, a.side]));
+  const rows = years.map(y => { const cs = C.filter(c => c.d.startsWith(y)), o = {y, n: cs.length};
+    Object.keys(SIDES).forEach(s => o[s] = 100 * cs.filter(c => c.a.some(a => side[a] === s)).length / cs.length); return o; });
+  const narrow = W < 520, m = {t:12, r: narrow ? 80 : 96, b:28, l:34};
+  const x = d3.scalePoint(years, [m.l, W - m.r]).padding(.3), y = d3.scaleLinear([0, d3.max(rows, r => Math.max(r.for, r.against, r.response)) * 1.12], [H - m.b, m.t]).nice();
+  svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke', 'var(--rule)');
+  svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy', '.32em').attr('text-anchor','end').text(d => d);
+  svg.append('g').selectAll('text').data(years).join('text').attr('x', x).attr('y', H - 8).attr('text-anchor','middle').text(d => d === '2022' ? (narrow ? '’22' : '2022*') : narrow ? '’' + d.slice(2) : d);
+  const lab = [];
+  Object.entries(SIDES).forEach(([k,s]) => {
+    svg.append('path').datum(rows).attr('fill','none').attr('stroke', s.c).attr('stroke-width', 2).attr('d', d3.line(r => x(r.y), r => y(r[k])));
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', r => x(r.y)).attr('cy', r => y(r[k])).attr('r', 4).attr('fill', s.c).attr('stroke','var(--bg)').attr('stroke-width',2);
+    lab.push({k, s, yy: y(rows.at(-1)[k])}); });
+  lab.sort((a,b) => a.yy - b.yy); for (let i = 1; i < lab.length; i++) lab[i].yy = Math.max(lab[i].yy, lab[i-1].yy + 15);
+  lab.forEach(l => svg.append('text').attr('x', W - m.r + 8).attr('y', l.yy).attr('dy','.32em').style('fill','var(--ink)').text(l.s.short));
+  const g = svg.append('g');
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', r => x(r.y) - x.step()/2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill','transparent')
+    .on('pointermove', (ev, r) => { g.selectAll('*').remove(); g.append('line').attr('x1', x(r.y)).attr('x2', x(r.y)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke','var(--axis)');
+      showTip(ev, t => { t.append('b').text(r.y + (r.y === '2022' ? ' (Dec only)' : '') + ` · ${fmt(r.n)} comments`);
+        Object.entries(SIDES).forEach(([k,s]) => t.append('div').call(e => { e.append('span').attr('class','dot').style('background', s.c); e.append('span').text(`${s.short}: ${r[k].toFixed(1)} per 100`); })); }); })
+    .on('pointerleave', () => { g.selectAll('*').remove(); hideTip(); });
+}
+
+/* ---------- monthly volume ---------- */
+function drawMonth(){
+  const svg = d3.select('#f-month svg'), el = $('#f-month'), W = el.clientWidth, H = el.clientHeight; svg.selectAll('*').remove(); if (!W) return;
+  const M = D.monthly, m = {t:12, r:8, b:28, l:40};
+  const x = d3.scaleBand(M.map(d => d.month), [m.l, W - m.r]).padding(.12), y = d3.scaleLinear([0, d3.max(M, d => d.n)], [H - m.b, m.t]).nice();
+  svg.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke','var(--rule)');
+  svg.append('g').selectAll('text').data(y.ticks(4)).join('text').attr('x', m.l - 6).attr('y', y).attr('dy','.32em').attr('text-anchor','end').text(fmt);
+  svg.append('g').selectAll('text').data(M.filter(d => d.month.endsWith('-01'))).join('text').attr('x', d => x(d.month)).attr('y', H - 8).text(d => d.month.slice(0,4));
+  svg.append('g').selectAll('rect').data(M).join('rect').attr('x', d => x(d.month)).attr('width', x.bandwidth()).attr('y', d => y(d.n)).attr('height', d => y(0) - y(d.n)).attr('rx', Math.min(2, x.bandwidth()/2)).attr('fill', d => sentColor(d.mean - D.meta.mean));
+  const top = [...M].sort((a,b) => b.n - a.n).slice(0, W < 520 ? 1 : 2);
+  const lim = W < 520 ? 22 : 30;
+  svg.append('g').selectAll('text').data(top).join('text').attr('x', d => x(d.month) > W / 2 ? x(d.month) - 4 : x(d.month) + x.bandwidth() + 4).attr('y', d => y(d.n) + 10).attr('text-anchor', d => x(d.month) > W / 2 ? 'end' : 'start').style('fill','var(--ink)').style('font-size','11px')
+    .text(d => d.topStory.length > lim ? d.topStory.slice(0, lim - 1) + '…' : d.topStory);
+  svg.append('g').selectAll('rect').data(M).join('rect').attr('x', d => x(d.month) - x.step()*x.paddingInner()/2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill','transparent')
+    .on('pointermove', (ev, d) => showTip(ev, t => { t.append('b').text(`${d3.timeFormat('%b %Y')(new Date(d.month + '-15'))} · ${fmt(d.n)} comments`);
+      t.append('div').text(`Mean sentiment ${d.mean >= 0 ? '+' : ''}${d.mean.toFixed(2)} (corpus ${D.meta.mean.toFixed(2)})`);
+      t.append('div').style('margin-top','4px').text(`Biggest thread: “${d.topStory}” (${fmt(d.topStoryN)} comments)`); }))
+    .on('pointerleave', hideTip);
+}
+
+/* ---------- flowsheet ---------- */
+function buildChips(){
+  const opts = [['', 'All themes'], ...D.themes.filter(t => t.id !== 'other').map(t => [t.id, SHORT[t.id]])];
+  d3.select('#chips').selectAll('button').data(opts).join('button').attr('class','chip').attr('type','button').attr('aria-pressed', d => d[0] === theme).text(d => d[1])
+    .on('click', (ev, d) => { theme = d[0]; d3.selectAll('#chips button').attr('aria-pressed', e => e[0] === theme); drawFlow(); });
+}
+function drawFlow(){
+  const pool = theme ? C.filter(c => c.t === theme) : C, flow = d3.select('#flow'); flow.selectAll('*').remove();
+  const rowsBy = Object.fromEntries(D.args.map(a => [a.key, pool.filter(c => c.a.includes(a.key))]));
+  const max = d3.max(Object.values(rowsBy), r => r.length) || 1;
+  Object.entries(SIDES).forEach(([sk, s]) => {
+    const col = flow.append('div').attr('class','col'), args = D.args.filter(a => a.side === sk).sort((a,b) => rowsBy[b.key].length - rowsBy[a.key].length);
+    const tot = new Set(args.flatMap(a => rowsBy[a.key].map(c => c.id))).size;
+    col.append('h3').attr('class','side').style('border-color', s.c).call(h => { h.append('span').text(s.name); h.append('span').attr('class','sm').text(`${fmt(tot)} comments`); });
+    args.forEach(a => {
+      const rows = rowsBy[a.key], card = col.append('details').attr('class','card').attr('id','arg-' + a.key), sum = card.append('summary');
+      sum.append('h3').text(a.label);
+      sum.append('div').attr('class','bar').call(b => { b.append('span').attr('class','tr').append('i').style('width', (rows.length / max * 100) + '%').style('background', s.c); b.append('em').text(`${fmt(rows.length)} comments` + (theme ? '' : ` · ${(rows.length / C.length * 100).toFixed(1)} per 100`)); });
+      sentStrip(sum, rows);
+      const body = card.append('div').attr('class','body');
+      body.append('p').text(a.summary);
+      a.quotes.forEach(q => quote(body, q));
+      const ct = body.append('div').attr('class','counter'); ct.append('b').text('Counterpoint: '); ct.append('span').text(a.counter);
+      if (a.counterQuote) quote(ct, a.counterQuote);
+      body.append('button').attr('class','linkbtn').attr('type','button').text(`Read all ${fmt(rows.length)} matching comments →`)
+        .on('click', () => { $('#fArg').value = a.key; $('#fTheme').value = theme; $('#q').value = ''; renderList(true); $('#explorer').scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}); });
+    });
+  });
+}
+function quote(sel, q){ const b = sel.append('blockquote'); b.append('span').text('“' + q.text + '”');
+  b.append('cite').call(c => { c.append('a').attr('href', HN(q.id)).attr('target','_blank').attr('rel','noopener').text('HN comment'); c.append('span').text(` · ${q.date} · on “${q.story}”`); }); }
+
+/* ---------- heatmap ---------- */
+function drawHeat(){
+  const themes = D.themes.filter(t => t.id !== 'other'), tbl = d3.select('#hm'), tn = Object.fromEntries(themes.map(t => [t.id, t.n]));
+  const vals = D.args.flatMap(a => themes.map(t => 100 * a.byTheme[t.id] / tn[t.id])), col = d3.scaleSequential([0, d3.quantile(vals.sort(d3.ascending), .97)], t => d3.interpolateRgb(getVar('--neu'), '#0f4a96')(t)).clamp(true);
+  const hr = tbl.append('thead').append('tr'); hr.append('th').text('Argument ↓ / theme →'); themes.forEach(t => hr.append('th').text(SHORT[t.id]));
+  const tb = tbl.append('tbody');
+  D.args.forEach(a => { const tr = tb.append('tr'); tr.append('th').attr('class','r').style('border-left-color', SIDES[a.side].c).text(a.label);
+    themes.forEach(t => { const v = 100 * a.byTheme[t.id] / tn[t.id];
+      tr.append('td').style('background', col(v)).style('color', v > col.domain()[1] * .55 ? '#fff' : 'var(--ink)').text(v >= 1 ? v.toFixed(0) : '')
+        .on('pointermove', ev => showTip(ev, s => { s.append('b').text(a.label); s.append('div').text(`${SHORT[t.id]}: ${a.byTheme[t.id]} of ${fmt(tn[t.id])} comments (${v.toFixed(1)} per 100)`); }))
+        .on('pointerleave', hideTip)
+        .on('click', () => { $('#fArg').value = a.key; $('#fTheme').value = t.id; $('#q').value = ''; renderList(true); $('#explorer').scrollIntoView(); }); }); });
+}
+
+/* ---------- themes ---------- */
+function drawThemes(){
+  const list = d3.select('#theme-list'), maxN = d3.max(D.themes, t => t.n);
+  D.themes.forEach(t => {
+    const row = list.append('button').attr('class','theme-row').attr('type','button').attr('aria-expanded','false');
+    row.append('div').call(d => { d.append('h3').text(t.label); d.append('span').attr('class','terms').text(t.terms.slice(0,8).join(' · ')); });
+    row.append('div').attr('class','bar').call(b => { b.append('span').attr('class','tr').append('i').style('width', (t.n / maxN * 100) + '%').style('background','var(--ink2)'); b.append('em').text(fmt(t.n)); });
+    row.append('div').call(d => { const w = d.append('div').style('display','flex').style('align-items','center').style('gap','2px').style('font-size','12px');
+      w.append('em').style('font-style','normal').style('width','34px').style('text-align','right').text(pct(t.neg));
+      const s = w.append('div').attr('class','sent').style('height','10px').style('max-width','none').style('flex','1');
+      [['neg',t.neg],['neu',t.neu],['pos',t.pos]].forEach(([k,v]) => s.append('i').style('flex', v).style('background', `var(--${k})`));
+      w.append('em').style('font-style','normal').style('width','34px').text(pct(t.pos)); });
+    const det = list.append('div').attr('class','detail').attr('hidden', true);
+    row.on('click', () => { const open = row.attr('aria-expanded') === 'true'; row.attr('aria-expanded', !open); det.attr('hidden', open ? true : null); if (!open && det.node().childElementCount === 0) themeDetail(det, t); });
+  });
+}
+function themeDetail(el, t){
+  el.append('p').attr('class','sm').text(`NMF topic${t.nmfTopics.length > 1 ? 's' : ''} ${t.nmfTopics.join(', ') || '—'} · mean sentiment ${t.mean >= 0 ? '+' : ''}${t.mean.toFixed(2)} · top terms: ${t.terms.join(', ')}`);
+  const g = el.append('div').attr('class','grid2');
+  const l = g.append('div'); l.append('p').attr('class','figt').text('Most representative comments');
+  t.examples.forEach(e => { const c = l.append('div').attr('class','cm'); c.append('p').text(e.text);
+    c.append('div').attr('class','meta').call(m => { m.append('a').attr('href', HN(e.id)).attr('target','_blank').attr('rel','noopener').text('HN comment'); m.append('span').text('on “' + e.story + '”'); }); });
+  const r = g.append('div'); r.append('p').attr('class','figt').text('Threads where this theme is busiest');
+  const ul = r.append('ul').style('padding-left','18px'); t.stories.forEach(s => ul.append('li').call(li => { li.append('a').attr('href', HN(s.id)).attr('target','_blank').attr('rel','noopener').text(s.title); li.append('span').attr('class','sm').text(` · ${s.n} comments`); }));
+  r.append('p').attr('class','figt').text('Comments per month');
+  const box = r.append('div').attr('class','fig').style('min-height','90px'), svg = box.append('svg'), W = box.node().clientWidth, H = 90, M = D.monthly;
+  const x = d3.scaleBand(M.map(d => d.month), [0, W]).padding(.15), y = d3.scaleLinear([0, d3.max(t.monthly)], [H - 4, 4]);
+  svg.selectAll('rect').data(t.monthly).join('rect').attr('x', (d,i) => x(M[i].month)).attr('width', x.bandwidth()).attr('y', y).attr('height', d => H - 4 - y(d)).attr('fill','var(--ink2)')
+    .on('pointermove', (ev, d) => { const i = t.monthly.indexOf(d); showTip(ev, s => s.text(`${M[i].month}: ${d} comments`)); }).on('pointerleave', hideTip);
+  r.append('button').attr('class','linkbtn').attr('type','button').text('Read this theme’s comments →').on('click', () => { $('#fTheme').value = t.id; $('#fArg').value = ''; $('#q').value = ''; renderList(true); $('#explorer').scrollIntoView(); });
+}
+
+/* ---------- threads table ---------- */
+let sortK = null, sortDir = -1;
+function drawTable(k){
+  if (k === sortK) sortDir *= -1; else { sortK = k; sortDir = (k === 'title' || k === 'theme') ? 1 : -1; }
+  const cols = [['title','Thread'],['date','Date'],['n','Comments analysed','n'],['mean','Mean sentiment','n'],['theme','Dominant theme'],['for','For','n'],['against','Against','n'],['response','Responses','n']];
+  const rows = [...D.stories].sort((a,b) => sortDir * (a[sortK] > b[sortK] ? 1 : a[sortK] < b[sortK] ? -1 : 0));
+  const t = d3.select('#tbl'); t.selectAll('*').remove();
+  t.append('thead').append('tr').selectAll('th').data(cols).join('th').attr('class', d => d[2] || null).attr('data-k', d => d[0]).attr('aria-sort', d => d[0] === sortK ? (sortDir > 0 ? 'ascending' : 'descending') : null)
+    .text(d => d[1] + (d[0] === sortK ? (sortDir > 0 ? ' ↑' : ' ↓') : '')).on('click', (ev, d) => drawTable(d[0]));
+  const tr = t.append('tbody').selectAll('tr').data(rows).join('tr');
+  tr.append('td').append('a').attr('href', d => HN(d.id)).attr('target','_blank').attr('rel','noopener').text(d => d.title);
+  tr.append('td').style('white-space','nowrap').text(d => d.date);
+  tr.append('td').attr('class','n').text(d => fmt(d.n));
+  tr.append('td').attr('class','n').call(td => { td.append('span').attr('class','dot').style('background', d => sentColor(d.mean - D.meta.mean)); td.append('span').text(d => (d.mean >= 0 ? '+' : '') + d.mean.toFixed(2)); });
+  tr.append('td').text(d => SHORT[d.theme]);
+  ['for','against','response'].forEach(k => tr.append('td').attr('class','n').text(d => d[k] || ''));
+}
+
+/* ---------- explorer ---------- */
+function buildExplorer(){
+  const ft = d3.select('#fTheme'); ft.append('option').attr('value','').text('All themes'); D.themes.forEach(t => ft.append('option').attr('value', t.id).text(SHORT[t.id]));
+  const fa = d3.select('#fArg'); fa.append('option').attr('value','').text('Any argument');
+  Object.entries(SIDES).forEach(([k,s]) => { fa.append('option').attr('value','side:' + k).text(`Any “${s.short}” argument`); });
+  Object.entries(SIDES).forEach(([k,s]) => { const g = fa.append('optgroup').attr('label', s.name); D.args.filter(a => a.side === k).forEach(a => g.append('option').attr('value', a.key).text(a.label)); });
+  let tm; $('#q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => renderList(true), 200); });
+  ['#fTheme','#fArg','#fSent','#fSort'].forEach(s => $(s).addEventListener('change', () => renderList(true)));
+  $('#more').addEventListener('click', () => { page += 40; renderList(false); });
+  renderList(true);
+}
+const SNAME = Object.fromEntries(Object.entries(SHORT));
+function renderList(reset){
+  if (reset) page = 40;
+  const q = $('#q').value.trim().toLowerCase(), th = $('#fTheme').value, ar = $('#fArg').value, se = $('#fSent').value, so = $('#fSort').value;
+  let r = C.filter(c => (!th || c.t === th) && (!se || sentClass(c.v) === se) && (!q || c.x.toLowerCase().includes(q))
+    && (!ar || (ar.startsWith('side:') ? c.a.some(k => ARG[k].side === ar.slice(5)) : c.a.includes(ar))));
+  const cmp = {r:(a,b) => b.r - a.r, new:(a,b) => b.d.localeCompare(a.d), old:(a,b) => a.d.localeCompare(b.d), neg:(a,b) => a.v - b.v, pos:(a,b) => b.v - a.v}[so];
+  r.sort(cmp);
+  $('#cnt').textContent = `${fmt(r.length)} matching comments` + (q ? ' (search covers the 300-character excerpt)' : '');
+  const title = Object.fromEntries(D.stories.map(s => [s.id, s.title])), list = d3.select('#list'); list.selectAll('*').remove();
+  if (!r.length) list.append('p').attr('class','sm').text('No comments match. Try fewer filters or a shorter search.');
+  r.slice(0, page).forEach(c => { const e = list.append('div').attr('class','cm'); e.append('p').text(c.x + (c.x.length >= 300 ? '…' : ''));
+    e.append('div').attr('class','meta').call(m => {
+      m.append('a').attr('href', HN(c.id)).attr('target','_blank').attr('rel','noopener').text(c.d);
+      m.append('span').text(`${c.r} repl${c.r === 1 ? 'y' : 'ies'} · ${SNAME[c.t]} · on “${title[c.s] || ''}”`);
+      m.append('span').call(s => { s.append('span').attr('class','dot').style('background', `var(--${sentClass(c.v)})`); s.append('span').text(`sentiment ${c.v >= 0 ? '+' : ''}${c.v.toFixed(2)}`); });
+      c.a.forEach(k => m.append('span').attr('class','tag').style('border-color', SIDES[ARG[k].side].c).text(SIDES[ARG[k].side].short + ': ' + ARG[k].label));
+    }); });
+  $('#more').hidden = r.length <= page;
+}
+}
+</script>
+</body>
+</html>
