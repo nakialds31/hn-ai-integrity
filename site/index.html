@@ -16,7 +16,7 @@
  --bg:light-dark(#ffffff,#121316);--plane:light-dark(#f6f7f9,#0b0c0e);--ink:light-dark(#14213d,#eceef2);--ink2:light-dark(#5b6476,#a0a6b2);
  --rule:light-dark(#e3e6ec,#2c2f36);--axis:light-dark(#c2c2c2,#474747);
  --for:light-dark(#00b894,#00a888);--against:light-dark(#f47230,#e76624);--response:light-dark(#6a4ce2,#9887ef);
- --pos:light-dark(#257de0,#338ced);--neg:light-dark(#ec4647,#eb6263);--neu:light-dark(#d9dce2,#3a3d44);--navy:#14213d}
+ --pos:light-dark(#257de0,#338ced);--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);--neg:light-dark(#ec4647,#eb6263);--neu:light-dark(#d9dce2,#3a3d44);--navy:#14213d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
@@ -82,6 +82,17 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 details.method summary{cursor:pointer;font-weight:600;padding:8px 0}
 .loading{font-size:14px;color:var(--ink2)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--ink2)}.stack td:empty{display:none}}
+.finds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:clamp(20px,3vw,36px);margin-top:18px}
+.find{border-top:3px solid var(--ink);padding-top:12px;display:flex;flex-direction:column}
+.find h3{font-size:18px;line-height:1.25;font-weight:800;margin-bottom:6px;text-wrap:balance}
+.find p{font-size:15px;margin:0 0 10px}.find b{font-variant-numeric:tabular-nums}
+.mini{position:relative;height:160px;overflow:hidden;margin-top:auto}.mini>svg{position:absolute;inset:0;width:100%;height:100%}
+.nbars{margin-top:auto;font-size:12px}.nbars div{display:grid;grid-template-columns:9.5em minmax(0,1fr) 3em;gap:8px;align-items:center;margin:3px 0}
+.nbars i{display:block;height:9px;border-radius:0 4px 4px 0;background:var(--neu)}.nbars .hi i{background:var(--neg)}.nbars .hi{color:var(--ink);font-weight:600}
+.nbars em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.limits{margin-top:30px;padding:16px 18px;border:1px solid var(--rule);border-radius:8px;background:var(--bg)}
+.limits h3{margin-bottom:6px}.limits ul{margin:0;padding-left:20px;font-size:15px}.limits li{margin:4px 0}
+.bottom-line{font-size:clamp(18px,2vw,21px);font-weight:600;max-width:60ch;margin:6px 0 0;text-wrap:balance}
 @media(prefers-reduced-motion:reduce){.tip{transition:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -103,33 +114,46 @@ details.method summary{cursor:pointer;font-weight:600;padding:8px 0}
  </div>
 </div></header>
 
-<section class="band alt" id="flowsheet"><div class="wrap">
+<section class="band alt" id="findings"><div class="wrap">
+ <h2>What the data shows</h2>
+ <p class="bottom-line">HN has largely stopped debating whether AI use is cheating and given up on detecting it. It now argues over who pays for secure assessment, and whether AI helps learning or replaces it.</p>
+ <div class="finds" id="finds"></div>
+ <div class="limits"><h3>What this data cannot tell us</h3><ul id="limits">
+  <li><b>Who is winning.</b> Argument counts include rebuttals, so “mentioned often” does not mean “agreed with”. Measuring support requires hand-coding comments for stance.</li>
+  <li><b>Whether students actually cheat more.</b> This is discussion about cheating, not a measurement of it.</li>
+  <li><b>What students or faculty think.</b> HN skews toward US software engineers; professors and students who identify themselves are a minority.</li>
+  <li id="lim-viral"><b>Smooth trends.</b> Volume comes from a few viral threads, so a year’s figures partly reflect which stories went viral. 2022 covers December only.</li>
+ </ul></div>
+ <p class="sm">Charts show mentions per 100 comments in each year. Hover a chart for exact values; the flowsheet below has the quotes behind each argument.</p>
+</div></section>
+
+<section class="band" id="flowsheet"><div class="wrap">
  <h2>The flowsheet: arguments for, against, and what to do about it</h2>
  <p>Each card is a recurring argument. The bar shows how many comments invoke it; the thin strip shows their sentiment (<span class="dot" style="background:var(--neg)"></span>negative · <span class="dot" style="background:var(--neu)"></span>neutral · <span class="dot" style="background:var(--pos)"></span>positive). Open a card for the claim, its strongest counterpoint, and verbatim quotes. Filter by theme to see how the debate shifts.</p>
  <div class="chips" id="chips" role="group" aria-label="Filter by theme"></div>
  <div class="flow" id="flow"></div>
 </div></section>
 
-<section class="band" id="where"><div class="wrap">
+<section class="band alt" id="where"><div class="wrap">
  <h2>Where each argument lives</h2>
  <p>Mentions per 100 comments within each theme. Darker = the argument is more central to that part of the conversation. Click a cell to read those comments.</p>
  <div class="scroll"><table class="hm" id="hm"></table></div>
 </div></section>
 
-<section class="band alt" id="themes"><div class="wrap">
+<section class="band" id="themes"><div class="wrap">
  <h2>Themes found by topic modelling</h2>
  <p>Comments grouped by NMF topic model (22 topics, merged into 13 themes). Bars show volume and the share of negative vs positive comments. Click a theme for its vocabulary, representative comments and busiest threads.</p>
  <div class="legend"><span><span class="dot" style="background:var(--neg)"></span>negative share</span><span><span class="dot" style="background:var(--neu)"></span>neutral</span><span><span class="dot" style="background:var(--pos)"></span>positive share</span></div>
  <div id="theme-list"></div>
 </div></section>
 
-<section class="band" id="threads"><div class="wrap">
+<section class="band alt" id="threads"><div class="wrap">
  <h2>The threads</h2>
  <p>Every story in the corpus. Click a column to sort. Argument counts are comments invoking at least one frame from that side.</p>
  <div class="scroll"><table class="stack" id="tbl"></table></div>
 </div></section>
 
-<section class="band alt" id="explorer"><div class="wrap">
+<section class="band" id="explorer"><div class="wrap">
  <h2>Comment explorer</h2>
  <p>Search all <span id="ncm">—</span> analysed comments. Excerpts are trimmed to 300 characters; follow the link for the full comment on HN.</p>
  <div class="ctrl">
@@ -142,7 +166,7 @@ details.method summary{cursor:pointer;font-weight:600;padding:8px 0}
  <button class="chip" id="more" hidden>Show 40 more</button>
 </div></section>
 
-<section class="band" id="method"><div class="wrap">
+<section class="band alt" id="method"><div class="wrap">
  <h2>Method and caveats</h2>
  <details class="method" open><summary>How this was built</summary>
  <p><b>Collection.</b> 39 searches of the Hacker News Algolia API (e.g. “chatgpt cheating”, “ai detector”, “oral exams ai”, “turnitin ai”) for stories since 1 Dec 2022 with ≥5 comments. Titles had to mention both an AI term and an education/integrity term; I then removed off-topic matches by hand (AI copyright plagiarism, “how do I learn ML”, AI passing licensing exams). Full comment trees were fetched for the 87 remaining stories: <span id="m-fetched">—</span> comments, of which <span id="m-an">—</span> with ≥15 words were analysed (spam removed). Collected <span id="m-date">—</span>.</p>
@@ -193,7 +217,63 @@ function init(){
   $('#m-fetched').textContent = fmt(m.commentsFetched); $('#m-an').textContent = fmt(m.commentsAnalysed); $('#m-date').textContent = m.collected; $('#ncm').textContent = fmt(m.commentsAnalysed);
   Object.entries(SIDES).forEach(([k,s]) => d3.select('#leg-side').append('span').call(e => { e.append('span').attr('class','dot').style('background', s.c); e.append('span').text(s.short); }));
   const ro = new ResizeObserver(() => { drawYear(); drawMonth(); }); ro.observe($('#f-year')); ro.observe($('#f-month'));
-  buildChips(); drawFlow(); drawHeat(); drawThemes(); drawTable('n'); buildExplorer();
+  buildFindings(); buildChips(); drawFlow(); drawHeat(); drawThemes(); drawTable('n'); buildExplorer();
+}
+
+/* ---------- findings ---------- */
+let YEARS, YTOT;
+const rate = (k, y) => 100 * (ARG[k].byYear[y] || 0) / YTOT[y], f1 = v => v.toFixed(1);
+function para(el, parts){ const p = el.append('p'); parts.forEach(x => Array.isArray(x) ? p.append('b').text(x[0]) : p.append('span').text(x)); }
+function buildFindings(){
+  YEARS = [...new Set(C.map(c => c.d.slice(0,4)))].sort(); YTOT = Object.fromEntries(YEARS.map(y => [y, C.filter(c => c.d.startsWith(y)).length]));
+  const y0 = YEARS[0], yN = YEARS.at(-1), yP = YEARS.at(-2), mx = k => d3.max(YEARS, y => rate(k, y)), mn = k => d3.min(YEARS, y => rate(k, y));
+  const top = y => D.args.reduce((a, b) => rate(b.key, y) > rate(a.key, y) ? b : a);
+  const th = Object.fromEntries(D.themes.map(t => [t.id, t])), byY = (t, y) => d3.sum(t.monthly.filter((v, i) => D.monthly[i].month.startsWith(y)));
+  const det = D.stories.find(s => /detectors work/i.test(s.title)), side = k => ARG[k].side;
+  const resp = C.filter(c => c.a.some(k => side(k) === 'response')), repl = d3.mean(resp, c => c.r), replAll = d3.mean(C, c => c.r);
+  const others = D.themes.filter(t => t.id !== 'cheating' && t.id !== 'other'), P = v => Math.round(v * 100) + '%';
+  const F = [
+   {h:'The question shifted from “is AI legitimate?” to “how do we assess students?”', keys:['tool','dishonest','inperson'], text:[
+     '“It’s just a new tool” fell from ', [f1(rate('tool', y0))], ' to ', [f1(rate('tool', yN))], ' mentions per 100 comments. “It’s plagiarism or fraud” peaked at ', [f1(mx('dishonest'))], ' and then faded. In ', [yP], ' and ', [yN], ' the most-raised argument of any kind was “', top(yP).label, '”.']},
+   {h:'AI detection had one big moment, and commenters judged it a failure', keys:['falsepos','traps'], text:[
+     'Complaints that detectors wrongly accuse students peaked at ', [f1(mx('falsepos'))], ' per 100, driven by the “Do AI detectors work?” thread (', [fmt(det ? det.n : 0)], ' comments analysed), then fell to ', [f1(rate('falsepos', yN))], '. The detection theme shrank from ', [fmt(byY(th.detection, '2024'))], ' comments in 2024 to ', [fmt(byY(th.detection, '2025'))], ' in 2025. Tricks for catching AI use never passed ', [f1(mx('traps'))], ' per 100.']},
+   {h:'The main fix on offer is secure assessment, and it’s contested', keys:['inperson','oral','ungraded'], text:[
+     'In-person exams are the most-discussed fix (', [fmt(ARG.inperson.n)], ' comments), then oral exams (', [fmt(ARG.oral.n)], '), which draw repeated objections about cost and scale. Comments proposing fixes get ', [repl.toFixed(2)], ' replies on average, against ', [replAll.toFixed(2)], ' overall: proposals start the most argument.']},
+   {h:'In 2026 the focus moved from rule-breaking to whether students learn', keys:['tutor','atrophy'], text:[
+     'The biggest recent threads are about outcomes: failing grades at Berkeley, homework scores up and exam scores down. “AI as a personal tutor” rose from ', [f1(rate('tutor', y0))], ' to ', [f1(rate('tutor', yN))], ' per 100, while “outsourcing thinking atrophies skills” held between ', [f1(mn('atrophy'))], ' and ', [f1(mx('atrophy'))], '.']},
+   {h:'The anger is about fairness and enforcement, not the technology', bars:true, text:[
+     'Overall tone is mildly positive (mean ', [(D.meta.mean >= 0 ? '+' : '') + D.meta.mean.toFixed(2)], '), but the cheating-culture theme is ', [P(th.cheating.neg)], ' negative, against ', [P(d3.min(others, t => t.neg))], '–', [P(d3.max(others, t => t.neg))], ' for every other theme. The most negative arguments: enforce consequences (', [P(ARG.consequences.neg)], '), unfair to honest students (', [P(ARG.unfair.neg)], '), cheating devalues degrees (', [P(ARG.devalue.neg)], ').']},
+  ];
+  const wrap = d3.select('#finds');
+  F.forEach((f, i) => { const card = wrap.append('div').attr('class','find'); card.append('h3').text(f.h); para(card, f.text);
+    if (f.bars) { const nb = card.append('div').attr('class','nbars'); nb.append('div').attr('class','sm').style('display','block').text('Share of comments that read negative, by theme');
+      [...D.themes].filter(t => t.id !== 'other').sort((a, b) => b.neg - a.neg).slice(0, 6).forEach(t => nb.append('div').classed('hi', t.id === 'cheating')
+        .call(r => { r.append('span').text(SHORT[t.id]); r.append('span').append('i').style('width', (t.neg * 100) + '%'); r.append('em').text(P(t.neg)); })); }
+    else { const m = card.append('div').attr('class','mini'); m.append('svg'); f.el = m.node(); } });
+  const top3 = d3.sum([...D.stories].sort((a, b) => b.n - a.n).slice(0, 3), s => s.n);
+  d3.select('#lim-viral').append('span').text(` The top three threads alone are ${pct(top3 / D.meta.commentsAnalysed)} of all comments.`);
+  const draw = () => F.filter(f => f.el).forEach(f => mini(f.el, f.keys)); const ro2 = new ResizeObserver(draw); F.filter(f => f.el).forEach(f => ro2.observe(f.el));
+}
+function mini(el, keys){
+  const svg = d3.select(el).select('svg'), W = el.clientWidth, H = el.clientHeight; svg.selectAll('*').remove(); if (!W) return;
+  const cols = ['var(--s1)','var(--s2)','var(--s3)'], name = k => ({tool:'Just a new tool',dishonest:'Plagiarism / fraud',inperson:'In-person exams',falsepos:'Detectors misfire',traps:'Catch-it tricks',oral:'Oral exams',ungraded:'Ungraded homework',tutor:'AI as tutor',atrophy:'Skills atrophy'})[k] || ARG[k].label;
+  const lw = Math.min(130, W * .38), m = {t:10, r:lw, b:22, l:28};
+  const x = d3.scalePoint(YEARS, [m.l, W - m.r]).padding(.2), y = d3.scaleLinear([0, d3.max(keys, k => d3.max(YEARS, yy => rate(k, yy))) * 1.1], [H - m.b, m.t]).nice();
+  svg.append('g').selectAll('line').data(y.ticks(3)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y).attr('y2', y).attr('stroke','var(--rule)');
+  svg.append('g').selectAll('text').data(y.ticks(3)).join('text').attr('x', m.l - 5).attr('y', y).attr('dy','.32em').attr('text-anchor','end').text(d => d);
+  svg.append('g').selectAll('text').data(YEARS).join('text').attr('x', x).attr('y', H - 5).attr('text-anchor','middle').text(d => '’' + d.slice(2) + (d === YEARS[0] ? '*' : ''));
+  const lab = keys.map((k, i) => { svg.append('path').attr('fill','none').attr('stroke', cols[i]).attr('stroke-width', 2).attr('d', d3.line(yy => x(yy), yy => y(rate(k, yy)))(YEARS));
+    svg.append('g').selectAll('circle').data(YEARS).join('circle').attr('cx', x).attr('cy', yy => y(rate(k, yy))).attr('r', 3.5).attr('fill', cols[i]).attr('stroke','var(--bg)').attr('stroke-width', 1.5);
+    return {k, i, yy: y(rate(k, YEARS.at(-1)))}; }).sort((a, b) => a.yy - b.yy);
+  for (let j = 1; j < lab.length; j++) lab[j].yy = Math.max(lab[j].yy, lab[j-1].yy + 14);
+  lab.forEach(l => svg.append('text').attr('x', W - m.r + 8).attr('y', Math.min(l.yy, H - m.b)).attr('dy','.32em').style('fill','var(--ink)').style('font-size','11px')
+    .call(t => { t.append('tspan').style('fill', cols[l.i]).text('● '); t.append('tspan').text(name(l.k)); }));
+  const g = svg.append('g');
+  svg.append('g').selectAll('rect').data(YEARS).join('rect').attr('x', yy => x(yy) - x.step()/2).attr('width', x.step()).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill','transparent')
+    .on('pointermove', (ev, yy) => { g.selectAll('*').remove(); g.append('line').attr('x1', x(yy)).attr('x2', x(yy)).attr('y1', m.t).attr('y2', H - m.b).attr('stroke','var(--axis)');
+      showTip(ev, t => { t.append('b').text(yy + (yy === YEARS[0] ? ' (Dec only)' : '') + ' · per 100 comments');
+        keys.forEach((k, i) => t.append('div').call(e => { e.append('span').attr('class','dot').style('background', cols[i]); e.append('span').text(`${ARG[k].label}: ${rate(k, yy).toFixed(1)}`); })); }); })
+    .on('pointerleave', () => { g.selectAll('*').remove(); hideTip(); });
 }
 
 /* ---------- side rate by year ---------- */
